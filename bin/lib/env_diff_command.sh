@@ -223,7 +223,7 @@ env_diff_is_breaking_commit() {
     return 0
   fi
 
-  if printf '%s\n%s\n' "${subject_line}" "${body_text}" | grep -Eiq '(^|[^[:alpha:]])BREAKING([^[:alpha:]]|$)|(^|[^[:alpha:]])breaks([^[:alpha:]]|$)'; then
+  if grep -Eiq '(^|[^[:alpha:]])BREAKING([^[:alpha:]]|$)|(^|[^[:alpha:]])breaks([^[:alpha:]]|$)' <<<"${subject_line}"$'\n'"${body_text}"; then
     return 0
   fi
 

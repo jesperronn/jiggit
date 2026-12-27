@@ -4,20 +4,42 @@
 #   --offline  run only checks that need no Jira or real repository.
 # Live checks read acceptance.env (copy acceptance.env.example). Unset values SKIP.
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 offline=0
 [[ "${1:-}" == --offline ]] && offline=1
-[[ -f acceptance.env ]] && { set -a; . ./acceptance.env; set +a; }
+[[ -f acceptance.env ]] && {
+  set -a
+  . ./acceptance.env
+  set +a
+}
 
-pass=0; failed=0; skipped=0
-ok()   { printf 'PASS  %s\n' "$1"; pass=$((pass + 1)); }
-bad()  { printf 'FAIL  %s\n' "$1"; failed=$((failed + 1)); }
-skip() { printf 'SKIP  %s (%s)\n' "$1" "$2"; skipped=$((skipped + 1)); }
+pass=0
+failed=0
+skipped=0
+ok() {
+  printf 'PASS  %s\n' "$1"
+  pass=$((pass + 1))
+}
+bad() {
+  printf 'FAIL  %s\n' "$1"
+  failed=$((failed + 1))
+}
+skip() {
+  printf 'SKIP  %s (%s)\n' "$1" "$2"
+  skipped=$((skipped + 1))
+}
 run() {
   local name=$1 out; shift
-  if out=$("$@" 2>&1); then ok "$name"; else bad "$name"; printf '      %s\n' "$(printf '%s' "$out" | tail -2)"; fi
+  if out=$("$@" 2>&1); then ok "$name"; else
+    bad "$name"
+    printf '      %s\n' "$(printf '%s' "$out" | tail -2)"
+  fi
 }
-no_escape() { local out; out=$("$@" 2>&1); ! printf '%s' "$out" | grep -q $'\033'; }
+no_escape() {
+  local out
+  out=$("$@" 2>&1)
+  ! grep -q $'\033' <<<"$out"
+}
 
 echo "== offline checks"
 run "help exits 0" bin/jiggit help
@@ -28,7 +50,7 @@ run "TERM=dumb disables colour" no_escape env TERM=dumb bin/jiggit help
 run "JIGGIT_COLOR_OUTPUT=always does not override captured output" no_escape env JIGGIT_COLOR_OUTPUT=always bin/jiggit help
 
 echo "== live checks (read-only)"
-if (( offline )); then
+if ((offline)); then
   skip "live checks" "--offline"
 else
   if [[ -n "${JIGGIT_PROJECT:-}" ]]; then
@@ -51,4 +73,4 @@ else
 fi
 
 printf '\nRESULT: %d passed, %d failed, %d skipped\n' "$pass" "$failed" "$skipped"
-(( failed == 0 ))
+((failed == 0))

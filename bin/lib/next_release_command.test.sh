@@ -66,7 +66,7 @@ create_repo_for_next_release() {
 
   # Ensure cached base repo exists and copy it (much faster than recreating)
   ensure_cached_repo
-  cp -r "${CACHED_REPO_DIR}" "${repo_dir}"
+  cp -R "${CACHED_REPO_DIR}" "${repo_dir}"
 }
 
 setup_home_based_project() {
