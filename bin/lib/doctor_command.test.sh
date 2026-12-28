@@ -127,9 +127,11 @@ jira_regexes = ["JIRA-[0-9]+"]
 environments = []
 EOF
 
-  local output
+  local output test_path
+  # Resolved first: shfmt versions disagree on indenting after a $(...) assignment.
+  test_path="$(doctor_test_path)"
   output="$(
-    PATH="$(doctor_test_path)" \
+    PATH="${test_path}" \
       JIGGIT_PROJECTS_FILE="${projects_file}" \
       JIGGIT_DISCOVERED_PROJECTS_FILE="${TEST_TMPDIR}/discovered.toml" \
       run_doctor_main

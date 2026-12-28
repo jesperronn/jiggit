@@ -29,7 +29,8 @@ skip() {
   skipped=$((skipped + 1))
 }
 run() {
-  local name=$1 out; shift
+  local name=$1 out
+  shift
   if out=$("$@" 2>&1); then ok "$name"; else
     bad "$name"
     printf '      %s\n' "$(printf '%s' "$out" | tail -2)"
